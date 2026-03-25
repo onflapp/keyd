@@ -567,8 +567,31 @@ static int event_handler(struct event *ev)
 				break;
 			}
 		} else if (!ev->dev->is_virtual && ev->dev->capabilities & CAP_MOUSE) {
-			if (active_kbd && (ev->devev->type == DEV_KEY || ev->devev->type == DEV_MOUSE_SCROLL))
+			if (active_kbd && (ev->devev->type == DEV_KEY || ev->devev->type == DEV_MOUSE_SCROLL)) {
 				timeout = process_keypress(active_kbd, KEYD_EXTERNAL_MOUSE_BUTTON, ev->timestamp);
+			} else if (ev->devev->type == DEV_MOUSE_SCROLL) {
+				static struct keyboard *kbd = NULL;
+				size_t i;
+
+				//find the first keyboard
+				for (i = 0; i < device_table_sz; i++) {
+					if (device_table[i].capabilities & CAP_KEYBOARD && !device_table[i].is_virtual) {
+						kbd = device_table[i].data;
+						break;
+					}
+				}
+
+				if (kbd) {
+					if (ev->devev->x > 0)
+						timeout = process_keypress(kbd, KEYD_SCROLL_RIGHT, ev->timestamp);
+					if (ev->devev->x < 0)
+						timeout = process_keypress(kbd, KEYD_SCROLL_LEFT, ev->timestamp);
+					if (ev->devev->y > 0)
+						timeout = process_keypress(kbd, KEYD_SCROLL_UP, ev->timestamp);
+					if (ev->devev->y < 0)
+						timeout = process_keypress(kbd, KEYD_SCROLL_DOWN, ev->timestamp);
+				}
+			}
 		} else if (ev->dev->is_virtual && ev->devev->type == DEV_LED) {
 			size_t i;
 

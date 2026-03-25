@@ -47,6 +47,23 @@ int event_handler(struct event *ev)
 		break;
 	case EV_DEV_EVENT:
 		switch (ev->devev->type) {
+		case DEV_MOUSE_SCROLL:
+			name = "unknown scroll event";
+			if (ev->devev->x > 0)
+				name = keycode_table[KEYD_SCROLL_RIGHT].name;
+			if (ev->devev->x < 0)
+				name = keycode_table[KEYD_SCROLL_LEFT].name;
+			if (ev->devev->y > 0)
+				name = keycode_table[KEYD_SCROLL_UP].name;
+			if (ev->devev->y < 0)
+				name = keycode_table[KEYD_SCROLL_DOWN].name;
+
+			if (time_flag && last_time)
+				keyd_log("r{+%ld} ms\t", ev->timestamp - last_time);
+
+			keyd_log("%s\t%s\t%s press\n", ev->dev->name, ev->dev->id, name);
+
+			break;
 		case DEV_KEY:
 			name = keycode_table[ev->devev->code].name;
 
